@@ -9,7 +9,7 @@ services:
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
-        value: 3.9.0
+        value: 3.11.7
     disk:
       name: lpu-attendance-disk
       mountPath: /app/data
