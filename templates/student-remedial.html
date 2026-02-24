@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Make-Up Classes - LPU</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --app-bg: linear-gradient(135deg, #0b1020 0%, #151a2e 40%, #0b1020 100%);
+            --text-primary: #ffffff;
+        }
+
+        body {
+            background: var(--app-bg);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .class-card {
+            transition: transform 0.3s ease;
+        }
+
+        .class-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="glass-card p-6 mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">
+                        <i class="fas fa-calendar-alt mr-3 text-purple-500"></i>
+                        Make-Up Classes & Remedial Sessions
+                    </h1>
+                    <p class="text-gray-300">Attend make-up classes and remedial sessions using unique codes</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm text-gray-400">Welcome,</p>
+                        <p class="font-semibold">{{ user.full_name }}</p>
+                        <p class="text-xs text-blue-400">Student</p>
+                    </div>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mark Attendance Section -->
+        <div class="glass-card p-6 mb-8">
+            <h2 class="text-xl font-bold mb-4">
+                <i class="fas fa-user-check mr-2 text-green-500"></i>
+                Mark Your Attendance
+            </h2>
+            <form id="attendanceForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Enter Remedial Code</label>
+                    <div class="flex space-x-2">
+                        <input type="text" id="remedialCode" placeholder="Enter the code provided by your faculty" 
+                               class="flex-1 px-4 py-2 rounded-lg bg-gray-700 text-white border border-gray-600 focus:border-purple-500 focus:outline-none">
+                        <button type="submit" class="btn-primary px-6 py-2 rounded-lg text-white font-semibold">
+                            <i class="fas fa-check mr-2"></i>Mark Attendance
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 text-sm text-gray-400">
+                    <label class="flex items-center">
+                        <input type="radio" name="attendanceMethod" value="code" checked class="mr-2">
+                        <i class="fas fa-keyboard mr-1"></i>Use Code
+                    </label>
+                    <label class="flex items-center">
+                        <input type="radio" name="attendanceMethod" value="face" class="mr-2">
+                        <i class="fas fa-camera mr-1"></i>Face Recognition
+                    </label>
+                </div>
+            </form>
+        </div>
+
+        <!-- Available Classes -->
+        <div class="glass-card p-6 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">
+                    <i class="fas fa-list mr-2 text-blue-500"></i>
+                    Available Classes
+                </h2>
+                <div class="flex space-x-2">
+                    <button onclick="filterClasses('all')" class="px-3 py-1 rounded bg-gray-600 text-white text-sm">All</button>
+                    <button onclick="filterClasses('makeup')" class="px-3 py-1 rounded bg-gray-700 text-gray-300 text-sm">Make-Up</button>
+                    <button onclick="filterClasses('remedial')" class="px-3 py-1 rounded bg-gray-700 text-gray-300 text-sm">Remedial</button>
+                </div>
+            </div>
+            <div id="classesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Classes will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Your Attendance History -->
+        <div class="glass-card p-6">
+            <h2 class="text-xl font-bold mb-4">
+                <i class="fas fa-history mr-2 text-orange-500"></i>
+                Your Attendance History
+            </h2>
+            <div id="attendanceHistory" class="space-y-4">
+                <!-- Attendance history will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let classes = [];
+        let attendanceHistory = [];
+
+        async function loadClasses() {
+            try {
+                const response = await fetch('/api/make-up-classes');
+                classes = await response.json();
+                displayClasses('all');
+            } catch (error) {
+                console.error('Error loading classes:', error);
+            }
+        }
+
+        async function loadAttendanceHistory() {
+            try {
+                const response = await fetch('/api/remedial-attendance/my-history');
+                attendanceHistory = await response.json();
+                displayAttendanceHistory();
+            } catch (error) {
+                console.error('Error loading attendance history:', error);
+            }
+        }
+
+        function displayClasses(filter = 'all') {
+            const container = document.getElementById('classesList');
+            const filteredClasses = filter === 'all' ? classes : 
+                classes.filter(cls => cls.is_remedial ? filter === 'remedial' : filter === 'makeup');
+            
+            if (filteredClasses.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center col-span-full">No classes available</p>';
+            } else {
+                container.innerHTML = filteredClasses.map(cls => `
+                    <div class="class-card glass-card p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-lg font-semibold">${cls.title}</h3>
+                            ${cls.is_remedial ? '<span class="bg-purple-600 text-xs px-2 py-1 rounded">Remedial</span>' : '<span class="bg-blue-600 text-xs px-2 py-1 rounded">Make-Up</span>'}
+                        </div>
+                        <p class="text-gray-300 mb-4">${cls.description}</p>
+                        <div class="space-y-2 text-sm text-gray-400 mb-4">
+                            <div><i class="fas fa-calendar mr-2"></i>${new Date(cls.scheduled_date).toLocaleDateString()}</div>
+                            <div><i class="fas fa-clock mr-2"></i>${new Date(cls.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - ${new Date(cls.end_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            <div><i class="fas fa-door-open mr-2"></i>Room ${cls.classroom_id}</div>
+                            <div><i class="fas fa-users mr-2"></i>${cls.max_students} max students</div>
+                        </div>
+                        ${cls.remedial_code ? `
+                            <div class="bg-green-600 bg-opacity-20 border border-green-600 rounded-lg p-3 mb-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm font-semibold text-green-400">Attendance Code</p>
+                                        <p class="text-xl font-mono">${cls.remedial_code}</p>
+                                    </div>
+                                    <button onclick="copyCode('${cls.remedial_code}')" class="bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-sm">
+                                        <i class="fas fa-copy mr-1"></i>Copy
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="flex justify-between items-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                cls.status === 'scheduled' ? 'bg-yellow-600' :
+                                cls.status === 'completed' ? 'bg-green-600' :
+                                'bg-red-600'
+                            }">
+                                ${cls.status}
+                            </span>
+                            <button onclick="quickMarkAttendance('${cls.remedial_code}')" class="btn-primary px-4 py-2 rounded text-sm">
+                                <i class="fas fa-user-check mr-1"></i>Mark Attendance
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function displayAttendanceHistory() {
+            const container = document.getElementById('attendanceHistory');
+            
+            if (attendanceHistory.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center">No attendance records found</p>';
+            } else {
+                container.innerHTML = attendanceHistory.map(record => `
+                    <div class="flex justify-between items-center p-4 bg-gray-700 rounded-lg">
+                        <div>
+                            <h4 class="font-semibold">${record.class_title}</h4>
+                            <p class="text-sm text-gray-400">${new Date(record.marked_at).toLocaleDateString()} at ${new Date(record.marked_at).toLocaleTimeString()}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-400">${record.attendance_method}</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                record.is_verified ? 'bg-green-600' : 'bg-yellow-600'
+                            }">
+                                ${record.is_verified ? 'Verified' : 'Pending'}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Handle attendance form submission
+        document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const code = document.getElementById('remedialCode').value.trim();
+            const method = document.querySelector('input[name="attendanceMethod"]:checked').value;
+            
+            if (!code) {
+                alert('Please enter a remedial code');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/remedial-attendance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        remedial_code: code,
+                        attendance_method: method,
+                        student_name: '{{ user.full_name }}',
+                        student_email: '{{ user.email }}'
+                    })
+                });
+                
+                if (response.ok) {
+                    alert('Attendance marked successfully!');
+                    document.getElementById('remedialCode').value = '';
+                    loadAttendanceHistory();
+                } else {
+                    const error = await response.json();
+                    alert(error.detail || 'Failed to mark attendance');
+                }
+            } catch (error) {
+                console.error('Error marking attendance:', error);
+                alert('Network error. Please try again.');
+            }
+        });
+
+        function filterClasses(filter) {
+            displayClasses(filter);
+            
+            // Update button styles
+            document.querySelectorAll('#classesList').forEach(btn => {
+                btn.classList.remove('bg-gray-600', 'text-white');
+                btn.classList.add('bg-gray-700', 'text-gray-300');
+            });
+            event.target.classList.remove('bg-gray-700', 'text-gray-300');
+            event.target.classList.add('bg-gray-600', 'text-white');
+        }
+
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Code copied to clipboard!');
+            });
+        }
+
+        function quickMarkAttendance(code) {
+            document.getElementById('remedialCode').value = code;
+            document.getElementById('attendanceForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/api/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (response.ok) {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        // Load data when page loads
+        loadClasses();
+        loadAttendanceHistory();
+    </script>
+</body>
+</html>

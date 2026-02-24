@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make-Up Classes & Remedial System - LPU</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --app-bg: linear-gradient(135deg, #0b1020 0%, #151a2e 40%, #0b1020 100%);
+            --text-primary: #ffffff;
+        }
+
+        body {
+            background: var(--app-bg);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .ai-badge {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="glass-card p-6 mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">
+                        <i class="fas fa-calendar-alt mr-3 text-purple-500"></i>
+                        Make-Up Classes & Remedial System
+                    </h1>
+                    <p class="text-gray-300">Schedule make-up classes and manage remedial sessions with AI assistance</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm text-gray-400">Welcome,</p>
+                        <p class="font-semibold">{{ user.full_name }}</p>
+                        <p class="text-xs text-purple-400">Faculty</p>
+                    </div>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="glass-card p-6 text-center">
+                <i class="fas fa-calendar-check text-4xl text-blue-500 mb-4"></i>
+                <h3 class="text-lg font-semibold mb-2">Total Classes</h3>
+                <p class="text-3xl font-bold" id="totalClasses">0</p>
+            </div>
+            <div class="glass-card p-6 text-center">
+                <i class="fas fa-clock text-4xl text-green-500 mb-4"></i>
+                <h3 class="text-lg font-semibold mb-2">Scheduled</h3>
+                <p class="text-3xl font-bold" id="scheduledClasses">0</p>
+            </div>
+            <div class="glass-card p-6 text-center">
+                <i class="fas fa-users text-4xl text-purple-500 mb-4"></i>
+                <h3 class="text-lg font-semibold mb-2">Total Attendance</h3>
+                <p class="text-3xl font-bold" id="totalAttendance">0</p>
+            </div>
+            <div class="glass-card p-6 text-center">
+                <i class="fas fa-brain text-4xl text-pink-500 mb-4"></i>
+                <h3 class="text-lg font-semibold mb-2">AI Predictions</h3>
+                <p class="text-3xl font-bold" id="aiPredictions">0</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="glass-card p-6 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Quick Actions</h2>
+                <span class="ai-badge">
+                    <i class="fas fa-magic mr-1"></i>AI Enhanced
+                </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="scheduleMakeUpClass()" class="bg-blue-600 hover:bg-blue-700 p-4 rounded-lg text-left">
+                    <i class="fas fa-plus-circle mr-2"></i>
+                    <div class="font-semibold">Schedule Make-Up</div>
+                    <div class="text-xs opacity-75">Create new class</div>
+                </button>
+                <button onclick="scheduleRemedialClass()" class="bg-purple-600 hover:bg-purple-700 p-4 rounded-lg text-left">
+                    <i class="fas fa-graduation-cap mr-2"></i>
+                    <div class="font-semibold">Remedial Class</div>
+                    <div class="text-xs opacity-75">Extra help session</div>
+                </button>
+                <button onclick="viewAttendance()" class="bg-green-600 hover:bg-green-700 p-4 rounded-lg text-left">
+                    <i class="fas fa-user-check mr-2"></i>
+                    <div class="font-semibold">View Attendance</div>
+                    <div class="text-xs opacity-75">Student records</div>
+                </button>
+                <button onclick="aiInsights()" class="bg-pink-600 hover:bg-pink-700 p-4 rounded-lg text-left">
+                    <i class="fas fa-brain mr-2"></i>
+                    <div class="font-semibold">AI Insights</div>
+                    <div class="text-xs opacity-75">Predictions & analysis</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Classes List -->
+        <div class="glass-card p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Your Classes</h2>
+                <div class="flex space-x-2">
+                    <button onclick="filterClasses('all')" class="px-3 py-1 rounded bg-gray-600 text-white text-sm">All</button>
+                    <button onclick="filterClasses('makeup')" class="px-3 py-1 rounded bg-gray-700 text-gray-300 text-sm">Make-Up</button>
+                    <button onclick="filterClasses('remedial')" class="px-3 py-1 rounded bg-gray-700 text-gray-300 text-sm">Remedial</button>
+                </div>
+            </div>
+            <div id="classesList" class="space-y-4">
+                <!-- Classes will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let classes = [];
+
+        async function loadClassesStats() {
+            try {
+                const response = await fetch('/api/make-up-classes/stats');
+                const stats = await response.json();
+                
+                document.getElementById('totalClasses').textContent = stats.total_classes;
+                document.getElementById('scheduledClasses').textContent = stats.scheduled_classes;
+                document.getElementById('totalAttendance').textContent = stats.total_attendance;
+                document.getElementById('aiPredictions').textContent = stats.ai_predictions;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadClasses() {
+            try {
+                const response = await fetch('/api/make-up-classes');
+                classes = await response.json();
+                const classesList = document.getElementById('classesList');
+                
+                if (classes.length === 0) {
+                    classesList.innerHTML = '<p class="text-gray-400 text-center">No classes scheduled yet</p>';
+                } else {
+                    classesList.innerHTML = classes.map(cls => `
+                        <div class="flex justify-between items-center p-4 bg-gray-700 rounded-lg">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <h4 class="font-semibold mr-3">${cls.title}</h4>
+                                    ${cls.is_remedial ? '<span class="bg-purple-600 text-xs px-2 py-1 rounded">Remedial</span>' : '<span class="bg-blue-600 text-xs px-2 py-1 rounded">Make-Up</span>'}
+                                    ${cls.ai_predicted_rush ? '<span class="ai-badge ml-2">AI Predicted</span>' : ''}
+                                </div>
+                                <p class="text-sm text-gray-400 mb-1">${cls.description}</p>
+                                <div class="flex items-center text-sm text-gray-400">
+                                    <i class="fas fa-calendar mr-2"></i>${new Date(cls.scheduled_date).toLocaleDateString()}
+                                    <i class="fas fa-clock ml-4 mr-2"></i>${new Date(cls.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - ${new Date(cls.end_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                    <i class="fas fa-door-open ml-4 mr-2"></i>Room ${cls.classroom_id}
+                                    <i class="fas fa-users ml-4 mr-2"></i>${cls.max_students} max
+                                </div>
+                                ${cls.remedial_code ? `<div class="mt-2"><span class="text-xs bg-green-600 px-2 py-1 rounded">Code: ${cls.remedial_code}</span></div>` : ''}
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                    cls.status === 'scheduled' ? 'bg-yellow-600' :
+                                    cls.status === 'completed' ? 'bg-green-600' :
+                                    'bg-red-600'
+                                }">
+                                    ${cls.status}
+                                </span>
+                                <button onclick="viewClassDetails(${cls.id})" class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading classes:', error);
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/api/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (response.ok) {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        function scheduleMakeUpClass() {
+            alert('Schedule Make-Up Class feature coming soon!');
+        }
+
+        function scheduleRemedialClass() {
+            alert('Schedule Remedial Class feature coming soon!');
+        }
+
+        function viewAttendance() {
+            alert('View Attendance feature coming soon!');
+        }
+
+        function aiInsights() {
+            alert('AI Insights feature coming soon!');
+        }
+
+        function filterClasses(type) {
+            alert(`Filter by ${type} feature coming soon!`);
+        }
+
+        function viewClassDetails(id) {
+            alert(`View class details for ID ${id} - Feature coming soon!`);
+        }
+
+        // Load data when page loads
+        loadClassesStats();
+        loadClasses();
+    </script>
+</body>
+</html>

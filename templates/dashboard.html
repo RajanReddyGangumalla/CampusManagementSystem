@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Face Recognition Attendance System</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ff8a00 0%, #ff5722 100%);
+            --success-gradient: linear-gradient(135deg, #13B497 0%, #59D4A4 100%);
+            --warning-gradient: linear-gradient(135deg, #FA8231 0%, #FFD14C 100%);
+            --danger-gradient: linear-gradient(135deg, #EB5757 0%, #FF6B6B 100%);
+
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+
+            --app-bg: #0b1020;
+            --app-overlay: 
+                radial-gradient(circle at 20% 80%, rgba(255, 138, 0, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 80% 20%, rgba(255, 87, 34, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 40% 40%, rgba(19, 180, 151, 0.10) 0%, transparent 55%);
+            --text-primary: #ffffff;
+            --text-muted: rgba(255,255,255,0.75);
+        }
+
+        body {
+            background: var(--app-bg);
+            min-height: 100vh;
+            position: relative;
+            color: var(--text-primary);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--app-overlay);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        body.theme-dark {
+            --app-bg: linear-gradient(135deg, #0b1020 0%, #151a2e 40%, #0b1020 100%);
+            --glass-bg: rgba(255, 255, 255, 0.10);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --text-primary: #ffffff;
+            --text-muted: rgba(255,255,255,0.75);
+        }
+
+        body.theme-light {
+            --app-bg: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #ffffff 100%);
+            --app-overlay:
+                radial-gradient(circle at 20% 80%, rgba(255, 138, 0, 0.10) 0%, transparent 55%),
+                radial-gradient(circle at 80% 20%, rgba(255, 87, 34, 0.08) 0%, transparent 55%);
+            --glass-bg: rgba(255, 255, 255, 0.70);
+            --glass-border: rgba(15, 23, 42, 0.10);
+            --text-primary: #0f172a;
+            --text-muted: rgba(15, 23, 42, 0.70);
+        }
+
+        .glass-effect {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .sidebar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+        }
+
+        .sidebar-link {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .sidebar-link:hover::before,
+        .sidebar-link.sidebar-active::before {
+            left: 0;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(31, 38, 135, 0.3);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.3s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+        }
+
+        .btn-warning {
+            background: var(--warning-gradient);
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+        }
+
+        .content-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .camera-container {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border: 1px solid var(--glass-border);
+        }
+
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #000000;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:hover {
+            border-color: #ff8a00;
+        }
+
+        .form-input:focus {
+            border-color: #ff8a00;
+            box-shadow: 0 0 20px rgba(255, 138, 0, 0.3);
+        }
+
+        body.theme-light .form-input:focus {
+            border-color: #ff8a00;
+            box-shadow: 0 0 16px rgba(255, 138, 0, 0.25);
+        }
+
+        .notification {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 138, 0, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 138, 0, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 138, 0, 0);
+            }
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.3s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        body.theme-light .text-white.opacity-70,
+        body.theme-light .text-white.opacity-80,
+        body.theme-light .text-white.opacity-90 {
+            color: var(--text-muted) !important;
+            opacity: 1 !important;
+        }
+
+        body.theme-light .sidebar {
+            color: var(--text-primary);
+        }
+
+        body.theme-light .sidebar-link {
+            color: var(--text-primary);
+        }
+
+        body.theme-light .sidebar-link:hover {
+            color: var(--text-primary);
+        }
+
+        body.theme-light .sidebar-link.sidebar-active {
+            color: #ffffff;
+        }
+
+        body.theme-light .bg-white.bg-opacity-10 {
+            background-color: rgba(15, 23, 42, 0.04) !important;
+        }
+
+        body.theme-light .glass-effect,
+        body.theme-light .content-card,
+        body.theme-light .stat-card {
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        body.theme-light h1,
+        body.theme-light h2,
+        body.theme-light h3 {
+            color: var(--text-primary) !important;
+        }
+
+        body.theme-light .stat-card,
+        body.theme-light .content-card {
+            color: var(--text-primary) !important;
+        }
+
+        body.theme-light .stat-card .text-white,
+        body.theme-light .content-card .text-white {
+            color: var(--text-primary) !important;
+        }
+
+        .theme-switch {
+            width: 46px;
+            height: 26px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .theme-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid var(--glass-border);
+            transition: 0.25s;
+            border-radius: 999px;
+        }
+
+        .theme-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ffffff;
+            transition: 0.25s;
+            border-radius: 999px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+        }
+
+        .theme-switch input:checked + .theme-slider {
+            background: rgba(255, 138, 0, 0.35);
+        }
+
+        .theme-switch input:checked + .theme-slider:before {
+            transform: translate(20px, -50%);
+        }
+
+        body.theme-light .theme-slider {
+            background: rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+        }
+
+        body.theme-light .theme-slider:before {
+            background: #0f172a;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+        }
+
+        body.theme-light .form-input {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #000000;
+            color: #0f172a;
+        }
+
+        body.theme-light .form-input:hover {
+            border-color: #ff8a00;
+        }
+
+        .table-row-hover:hover {
+            background: rgba(255, 138, 0, 0.1);
+            transition: background 0.3s ease;
+        }
+
+        .status-present { color: #13B497; }
+        .status-absent { color: #EB5757; }
+        .status-late { color: #FA8231; }
+        .camera-feed {
+            background: linear-gradient(45deg, #1e3c72 25%, #2a5298 25%, #2a5298 50%, #1e3c72 50%, #1e3c72 75%, #2a5298 75%, #2a5298);
+            background-size: 20px 20px;
+        }
+
+        .table-row-hover:hover {
+            background: rgba(255, 138, 0, 0.1);
+            transition: background 0.3s ease;
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <div class="flex h-screen relative z-10">
+        <!-- Sidebar -->
+        <div class="w-64 sidebar text-white">
+            <div class="p-4">
+                <h2 class="text-2xl font-bold mb-8 glow-text flex items-center">
+                    <img src="/static/logo.png" alt="LPU Logo" class="w-8 h-8 mr-2 rounded">
+                    LPU Attendance
+                </h2>
+                <nav class="space-y-2">
+                    <a href="#" class="sidebar-link flex items-center p-3 rounded text-white sidebar-active" data-page="dashboard">
+                        <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                    </a>
+                    <a href="#" class="sidebar-link flex items-center p-3 rounded text-white hover:text-white" data-page="live">
+                        <i class="fas fa-video mr-3"></i>Live
+                    </a>
+                    <a href="#" class="sidebar-link flex items-center p-3 rounded text-white hover:text-white" data-page="attendance">
+                        <i class="fas fa-check-circle mr-3"></i>Attendance
+                    </a>
+                    <a href="#" class="sidebar-link flex items-center p-3 rounded text-white hover:text-white" data-page="reports">
+                        <i class="fas fa-chart-bar mr-3"></i>Reports
+                    </a>
+                    <a href="#" class="sidebar-link flex items-center p-3 rounded text-white hover:text-white" data-page="students">
+                        <i class="fas fa-users mr-3"></i>Students
+                    </a>
+                    <a href="#" class="sidebar-link flex items-center p-3 rounded text-white hover:text-white" data-page="settings">
+                        <i class="fas fa-cog mr-3"></i>Settings
+                    </a>
+                </nav>
+
+                <div class="mt-8 pt-6 border-t" style="border-color: var(--glass-border);">
+                    <!-- User Info -->
+                    <div class="mb-4 p-3 glass-effect rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-white font-semibold text-sm">{{ user.full_name }}</p>
+                                <p class="text-gray-300 text-xs">{{ user.username }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <div class="w-full glass-effect rounded-lg px-4 py-3 flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i id="themeIconMoon" class="fas fa-moon"></i>
+                            <i id="themeIconSun" class="fas fa-sun" style="display:none;"></i>
+                            <span id="themeLabel" class="font-semibold">Dark</span>
+                        </div>
+                        <label class="theme-switch" aria-label="Toggle theme">
+                            <input id="themeToggle" type="checkbox">
+                            <span class="theme-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Logout Button -->
+                    <button id="logoutBtn" class="w-full glass-effect rounded-lg px-4 py-3 flex items-center justify-center space-x-2 text-red-400 hover:text-red-300 hover:bg-red-900 hover:bg-opacity-20 transition-all">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page-content p-6">
+                <!-- Header -->
+                <div class="content-card rounded-xl p-6 mb-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold mb-2 glow-text text-white">Smart Face Recognition Attendance System</h1>
+                            <p class="text-xl opacity-90 text-white">Automatic attendance marking using AI-powered facial recognition.</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-user-circle text-6xl mb-4 text-white opacity-80"></i>
+                            <div class="space-x-4">
+                                <button id="startRecognition" class="btn-success text-white px-6 py-3 rounded-lg font-semibold transition pulse-animation">
+                                    <i class="fas fa-play mr-2"></i>Start Recognition
+                                </button>
+                                <button class="btn-primary text-white px-6 py-3 rounded-lg font-semibold transition">
+                                    <i class="fas fa-chart-line mr-2"></i>View Reports
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                    <div class="stat-card rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white opacity-80 text-sm">Total Students</p>
+                                <p id="totalStudents" class="text-3xl font-bold">120</p>
+                            </div>
+                            <i class="fas fa-users text-3xl text-white opacity-60"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white opacity-80 text-sm">Present Today</p>
+                                <p id="presentToday" class="text-3xl font-bold">95</p>
+                            </div>
+                            <i class="fas fa-user-check text-3xl text-white opacity-60"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white opacity-80 text-sm">Absent Today</p>
+                                <p id="absentToday" class="text-3xl font-bold">25</p>
+                            </div>
+                            <i class="fas fa-user-times text-3xl text-white opacity-60"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card rounded-xl p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white opacity-80 text-sm">Accuracy</p>
+                                <p id="accuracy" class="text-3xl font-bold">98%</p>
+                            </div>
+                            <i class="fas fa-bullseye text-3xl text-white opacity-60"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Camera Feed -->
+                <div class="content-card rounded-xl p-6 mb-6">
+                    <h2 class="text-2xl font-bold mb-4 text-white">Live Camera Feed</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <div id="cameraFeed" class="camera-feed h-64 rounded-lg flex items-center justify-center">
+                                <div class="text-center text-white">
+                                    <i class="fas fa-video text-4xl mb-2"></i>
+                                    <p>Camera feed will appear here</p>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex space-x-4">
+                                <button id="startCamera" class="btn-success text-white px-4 py-2 rounded">
+                                    <i class="fas fa-play mr-2"></i>Start Camera
+                                </button>
+                                <button id="stopCamera" class="btn-danger text-white px-4 py-2 rounded">
+                                    <i class="fas fa-stop mr-2"></i>Stop Camera
+                                </button>
+                                <button id="capturePhoto" class="btn-primary text-white px-4 py-2 rounded">
+                                    <i class="fas fa-camera mr-2"></i>Capture & Mark
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2 text-white">Detection Results</h3>
+                            <div id="detectionResults" class="space-y-2">
+                                <!-- Detection results will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Table -->
+                <div class="content-card rounded-xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-white">Attendance</h2>
+                        <div class="flex space-x-2">
+                            <button class="filter-btn px-4 py-2 rounded btn-primary text-white" data-filter="all">All</button>
+                            <button class="filter-btn px-4 py-2 rounded bg-gray-200 text-gray-700" data-filter="present">Present</button>
+                            <button class="filter-btn px-4 py-2 rounded bg-gray-200 text-gray-700" data-filter="absent">Absent</button>
+                            <button class="filter-btn px-4 py-2 rounded bg-gray-200 text-gray-700" data-filter="late">Late</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                                <tr class="bg-white bg-opacity-10">
+                                    <th class="px-4 py-2 text-left text-white">Photo</th>
+                                    <th class="px-4 py-2 text-left text-white">Name</th>
+                                    <th class="px-4 py-2 text-left text-white">Time</th>
+                                    <th class="px-4 py-2 text-left text-white">Status</th>
+                                    <th class="px-4 py-2 text-left text-white">Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTable">
+                                <!-- Attendance records will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other pages (hidden by default) -->
+            <div id="live-page" class="page-content p-6 hidden">
+                <h1 class="text-3xl font-bold mb-6 text-white glow-text">Live Recognition</h1>
+                <div class="content-card rounded-xl p-6">
+                    <div class="camera-feed h-96 rounded-lg flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-video text-6xl mb-4"></i>
+                            <p class="text-xl">Live recognition feed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="attendance-page" class="page-content p-6 hidden">
+                <h1 class="text-3xl font-bold mb-6 text-white glow-text">Attendance Management</h1>
+                <div class="content-card rounded-xl p-6">
+                    <p class="text-white opacity-70">Attendance management interface...</p>
+                </div>
+            </div>
+
+            <div id="reports-page" class="page-content p-6 hidden">
+                <h1 class="text-3xl font-bold mb-6 text-white glow-text">Reports & Analytics</h1>
+                
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="content-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-white">Daily Attendance</h3>
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                    <div class="content-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-white">Weekly Overview</h3>
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Pie Chart -->
+                <div class="content-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4 text-white">Attendance Distribution</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <canvas id="pieChart"></canvas>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 rounded glass-effect">
+                                <span class="font-semibold text-white">Present</span>
+                                <span class="text-white font-bold">65%</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded glass-effect">
+                                <span class="font-semibold text-white">Absent</span>
+                                <span class="text-white font-bold">20%</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded glass-effect">
+                                <span class="font-semibold text-white">Late</span>
+                                <span class="text-white font-bold">15%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="students-page" class="page-content p-6 hidden">
+                <h1 class="text-3xl font-bold mb-6 text-white glow-text">Student Management</h1>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="content-card rounded-xl p-6 lg:col-span-1">
+                        <h2 class="text-xl font-bold mb-4 text-white">Add Student</h2>
+                        <form id="addStudentForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-white opacity-80 mb-1">Name</label>
+                                <input id="studentName" type="text" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none text-white placeholder-gray-300" placeholder="Enter full name">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-white opacity-80 mb-1">Roll Number</label>
+                                <input id="studentRoll" type="text" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none text-white placeholder-gray-300" placeholder="e.g. LPU2021001">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-white opacity-80 mb-1">Email</label>
+                                <input id="studentEmail" type="email" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none text-white placeholder-gray-300" placeholder="name@lpu.in">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-white opacity-80 mb-1">Phone</label>
+                                <input id="studentPhone" type="tel" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none text-white placeholder-gray-300" placeholder="10-digit number">
+                            </div>
+                            <button type="submit" class="w-full btn-primary text-white px-4 py-2 rounded-lg font-semibold">
+                                <i class="fas fa-user-plus mr-2"></i>Create Student
+                            </button>
+                        </form>
+
+                        <div class="mt-8">
+                            <h2 class="text-xl font-bold mb-4 text-white">Face Enrollment</h2>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-semibold text-white opacity-80 mb-1">Select Student</label>
+                                    <select id="faceStudentSelect" class="form-input w-full px-3 py-2 rounded-lg focus:outline-none text-white">
+                                        <option value="">Loading...</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Camera Capture Section -->
+                                <div class="glass-effect rounded-xl p-4">
+                                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+                                        <h3 class="text-sm font-semibold text-white">Camera Capture</h3>
+                                        <div class="flex flex-wrap gap-2">
+                                            <button id="startEnrollCamera" type="button" class="btn-primary text-white px-3 py-2 rounded text-sm font-medium">
+                                                <i class="fas fa-video mr-1"></i>Start
+                                            </button>
+                                            <button id="stopEnrollCamera" type="button" class="btn-danger text-white px-3 py-2 rounded text-sm font-medium" disabled>
+                                                <i class="fas fa-stop mr-1"></i>Stop
+                                            </button>
+                                            <button id="captureEnrollPhoto" type="button" class="btn-success text-white px-3 py-2 rounded text-sm font-medium" disabled>
+                                                <i class="fas fa-camera mr-1"></i>Capture
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="relative camera-container rounded-lg overflow-hidden" style="padding-bottom: 56.25%;">
+                                        <video id="enrollVideo" class="absolute inset-0 w-full h-full object-cover" style="display: none;"></video>
+                                        <canvas id="enrollCanvas" class="absolute inset-0 w-full h-full object-cover" style="display: none;"></canvas>
+                                        <div id="enrollPlaceholder" class="absolute inset-0 w-full h-full flex items-center justify-center">
+                                            <div class="text-center">
+                                                <i class="fas fa-camera text-4xl text-white opacity-60 mb-2"></i>
+                                                <p class="text-white opacity-80 text-sm">Click "Start" to open camera</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button id="uploadFaceBtn" type="button" class="w-full btn-success text-white px-4 py-2 rounded-lg font-semibold">
+                                    <i class="fas fa-microchip mr-2"></i>Train Face
+                                </button>
+                                <p class="text-xs text-white opacity-70">Capture a clear front-facing photo. One face only.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-card rounded-xl p-6 lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold text-white">Students</h2>
+                            <button id="refreshStudentsBtn" class="btn-primary text-white px-4 py-2 rounded-lg font-semibold">
+                                <i class="fas fa-rotate mr-2"></i>Refresh
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full table-auto">
+                                <thead>
+                                    <tr class="bg-white bg-opacity-10">
+                                        <th class="px-4 py-2 text-left text-white">ID</th>
+                                        <th class="px-4 py-2 text-left text-white">Name</th>
+                                        <th class="px-4 py-2 text-left text-white">Roll No.</th>
+                                        <th class="px-4 py-2 text-left text-white">Email</th>
+                                        <th class="px-4 py-2 text-left text-white">Face</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTable">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-white opacity-70">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-page" class="page-content p-6 hidden">
+                <h1 class="text-3xl font-bold mb-6 text-white glow-text">Settings</h1>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="content-card rounded-xl p-6">
+                        <h2 class="text-xl font-bold mb-2 text-white">System Reset</h2>
+                        <p class="text-sm text-white opacity-70 mb-4">This will delete all students, attendance records, and enrolled face images.</p>
+                        <div class="space-y-3">
+                            <input id="resetConfirmInput" type="text" class="form-input w-full px-3 py-2 rounded-lg focus:outline-none text-white placeholder-gray-300" placeholder='Type RESET to confirm'>
+                            <button id="resetSystemBtn" class="w-full btn-danger text-white px-4 py-2 rounded-lg font-semibold">
+                                <i class="fas fa-triangle-exclamation mr-2"></i>Reset System
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="content-card rounded-xl p-6">
+                        <h2 class="text-xl font-bold mb-2 text-white">Notes</h2>
+                        <p class="text-sm text-white opacity-70">Enroll student faces from the Students page before using Live Recognition for marking attendance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for camera capture -->
+    <input type="file" id="fileInput" accept="image/*" capture="camera" style="display: none;">
+
+    <script>
+        (function () {
+            function applyTheme(theme) {
+                document.body.classList.remove('theme-dark', 'theme-light');
+                document.body.classList.add(theme === 'light' ? 'theme-light' : 'theme-dark');
+
+                var toggle = document.getElementById('themeToggle');
+                var label = document.getElementById('themeLabel');
+                var moon = document.getElementById('themeIconMoon');
+                var sun = document.getElementById('themeIconSun');
+
+                if (toggle) toggle.checked = theme === 'light';
+                if (label) label.textContent = theme === 'light' ? 'Light' : 'Dark';
+                if (moon) moon.style.display = theme === 'light' ? 'none' : 'inline-block';
+                if (sun) sun.style.display = theme === 'light' ? 'inline-block' : 'none';
+            }
+
+            var saved = localStorage.getItem('theme');
+            var initial = saved === 'light' ? 'light' : 'dark';
+            applyTheme(initial);
+
+            var toggle = document.getElementById('themeToggle');
+            if (toggle) {
+                toggle.addEventListener('change', function (e) {
+                    var theme = e.target.checked ? 'light' : 'dark';
+                    localStorage.setItem('theme', theme);
+                    applyTheme(theme);
+                });
+            }
+
+            // Logout functionality
+            var logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async function() {
+                    if (confirm('Are you sure you want to logout?')) {
+                        try {
+                            const response = await fetch('/api/logout', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                }
+                            });
+                            
+                            if (response.ok) {
+                                window.location.href = '/login';
+                            } else {
+                                alert('Logout failed. Please try again.');
+                            }
+                        } catch (error) {
+                            console.error('Logout error:', error);
+                            alert('Network error. Please try again.');
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
